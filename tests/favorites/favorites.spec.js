@@ -32,19 +32,25 @@ test('Добавление в избранное', async ({ page, ownedAds }) =>
     await mainPage.search(created.title);
 
     const catalogCard = mainPage.cardByTitle(created.title);
+
     await expect(catalogCard).toHaveCount(1);
-    await mainPage.favoriteButton(catalogCard).click();
+    await mainPage.toggleFavorite(catalogCard);
+
     await expect(mainPage.favoriteButton(catalogCard))
         .toHaveAttribute('data-favorited', 'true');
+
     await favoritesPage.open();
 
     const favoriteCard = favoritesPage.cardByTitle(created.title);
 
     await expect(favoriteCard).toHaveCount(1);
+
     await expect(favoritesPage.cardTitle(favoriteCard))
         .toHaveText(created.title);
+
     await expect(favoritesPage.cardLink(favoriteCard))
         .toHaveAttribute('href', `/advertisements/${created.id}`);
+
     await expect(favoritesPage.favoriteButton(favoriteCard))
         .toHaveAttribute('data-favorited', 'true');
 });
@@ -59,23 +65,28 @@ test('Избранное сохраняется после обновления'
 
     await mainPage.open();
     await mainPage.search(created.title);
+
     const catalogCard = mainPage.cardByTitle(created.title);
 
     await expect(catalogCard).toHaveCount(1);
-    await mainPage.favoriteButton(catalogCard).click();
+    await mainPage.toggleFavorite(catalogCard);
+
     await expect(mainPage.favoriteButton(catalogCard))
         .toHaveAttribute('data-favorited', 'true');
 
     await favoritesPage.open();
-    await page.reload();
+    await favoritesPage.reload();
 
     const favoriteCard = favoritesPage.cardByTitle(created.title);
 
     await expect(favoriteCard).toHaveCount(1);
+
     await expect(favoritesPage.cardTitle(favoriteCard))
         .toHaveText(created.title);
+
     await expect(favoritesPage.cardLink(favoriteCard))
         .toHaveAttribute('href', `/advertisements/${created.id}`);
+
     await expect(favoritesPage.favoriteButton(favoriteCard))
         .toHaveAttribute('data-favorited', 'true');
 });
@@ -94,36 +105,43 @@ test('Удаление из избранного', async ({ page, ownedAds }) =>
     const catalogCard = mainPage.cardByTitle(created.title);
 
     await expect(catalogCard).toHaveCount(1);
-    await mainPage.favoriteButton(catalogCard).click();
+    await mainPage.toggleFavorite(catalogCard);
+
     await expect(mainPage.favoriteButton(catalogCard))
         .toHaveAttribute('data-favorited', 'true');
+
     await favoritesPage.open();
 
     const favoriteCard = favoritesPage.cardByTitle(created.title);
 
     await expect(favoriteCard).toHaveCount(1);
-    await favoritesPage.favoriteButton(favoriteCard).click();
+    await favoritesPage.toggleFavorite(favoriteCard);
 
     await expect(favoritesPage.cards).toHaveCount(0);
     await expect(favoritesPage.emptyMessage).toBeVisible();
+
     await mainPage.open();
     await mainPage.search(created.title);
 
     const cardAfterRemoval = mainPage.cardByTitle(created.title);
 
     await expect(cardAfterRemoval).toHaveCount(1);
+
     await expect(mainPage.favoriteButton(cardAfterRemoval))
         .toHaveAttribute('data-favorited', 'false');
 });
 
 test('Поиск без результатов в избранном', async ({ page, ownedAds }) => {
     const stamp = Date.now();
+
     const first = await ownedAds.create(
         advertisementFields(`One ${stamp}`)
     );
+
     const second = await ownedAds.create(
         advertisementFields(`Two ${stamp}`)
     );
+
     const mainPage = new MainPage(page);
     const favoritesPage = new FavoritesPage(page);
 
@@ -131,10 +149,12 @@ test('Поиск без результатов в избранном', async ({ 
 
     for (const created of [first, second]) {
         await mainPage.search(created.title);
-        const catalogCard = mainPage.cardByTitle(created.title);
-        await expect(catalogCard).toHaveCount(1);
 
-        await mainPage.favoriteButton(catalogCard).click();
+        const catalogCard = mainPage.cardByTitle(created.title);
+
+        await expect(catalogCard).toHaveCount(1);
+        await mainPage.toggleFavorite(catalogCard);
+
         await expect(mainPage.favoriteButton(catalogCard))
             .toHaveAttribute('data-favorited', 'true');
     }
@@ -151,6 +171,7 @@ test('Поиск без результатов в избранном', async ({ 
         const favoriteCard = favoritesPage.cardByTitle(created.title);
 
         await expect(favoriteCard).toHaveCount(1);
+
         await expect(favoritesPage.cardTitle(favoriteCard))
             .toHaveText(created.title);
 

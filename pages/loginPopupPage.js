@@ -9,7 +9,14 @@ export class LoginPopupPage extends BasePage {
         this.submitButton = page.locator('[data-marker="login-submit-button"]');
         this.emailError = page.locator('[data-marker="email-error"]');
         this.passwordError = page.locator('[data-marker="password-error"]');
-        this.registrationLink = page.getByText('Зарегистрироваться', { exact: true });
+        this.registrationLink = page.getByText('Зарегистрироваться', {
+            exact: true,
+        });
+
+        this.heading = page.getByRole('heading', {
+            name: 'Вход в аккаунт',
+            exact: true,
+        });
     }
 
     async submit() {

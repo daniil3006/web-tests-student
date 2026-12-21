@@ -1,4 +1,3 @@
-
 import { BasePage } from './basePage.js';
 
 export class MainPage extends BasePage {
@@ -54,4 +53,11 @@ export class MainPage extends BasePage {
         return card.locator('[data-marker="favorite-button"]');
     }
 
+    async toggleFavorite(card) {
+        await this.favoriteButton(card).click();
+    }
+
+    async openCard(card) {
+        await this.cardLink(card).click();
+    }
 }

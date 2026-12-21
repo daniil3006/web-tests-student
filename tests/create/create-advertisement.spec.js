@@ -5,6 +5,7 @@ import { MainPage } from '../../pages/mainPage.js';
 import { CreateAdPage } from '../../pages/createAdvertisementPage.js';
 import { MyAdvertisementsPage } from '../../pages/myAdvertisementsPage.js';
 import { AdvertisementPage } from '../../pages/advertisementPage.js';
+import { LoginPopupPage } from '../../pages/loginPopupPage.js';
 
 function createRequestsOf(page) {
     const urls = [];
@@ -89,7 +90,7 @@ test('Публикация объявления', async ({ authedPage, ownedAds 
     await expect(mainPage.cardTitle(card)).toHaveText(advertisement.title);
 
     // Act
-    await mainPage.cardLink(card).click();
+    await mainPage.openCard(card);
 
     // Assert
     await expect(advertisementPage.title).toHaveText(advertisement.title);
@@ -135,6 +136,7 @@ test('Цена выше миллиона', async ({ authedPage }) => {
         title,
         description: `Описание ${title}`,
         price: 1_000_001,
+        quantity: 2,
         photoPath: advertisementPhotoPath,
     };
 
@@ -157,6 +159,7 @@ test('Цена выше миллиона', async ({ authedPage }) => {
     await expect(createPage.titleInput).toHaveValue(advertisement.title);
     await expect(createPage.descriptionInput).toHaveValue(advertisement.description);
     await expect(createPage.priceInput).toHaveValue(String(advertisement.price));
+    await expect(createPage.quantityInput).toHaveValue(String(advertisement.quantity));
     await expect(createPage.photoPreview).toBeVisible();
 
     expect(
@@ -206,16 +209,14 @@ test('Количество больше ста', async ({ authedPage }) => {
 });
 
 test('Создание объявления гостем', async ({ page }) => {
+    // Arrange
+    const createPage = new CreateAdPage(page);
+    const loginPage = new LoginPopupPage(page);
+
     // Act
-    await page.goto('/advertisements/create');
+    await createPage.openDirect();
 
     // Assert
     await expect(page).toHaveURL(/\/auth\/login$/);
-
-    await expect(
-        page.getByRole('heading', {
-            name: 'Вход в аккаунт',
-            exact: true,
-        })
-    ).toBeVisible();
+    await expect(loginPage.heading).toBeVisible();
 });

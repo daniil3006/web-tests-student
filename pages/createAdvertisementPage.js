@@ -22,8 +22,12 @@ export class CreateAdPage extends BasePage {
         this.quantityError = page.locator('[data-marker="quantity-error"]');
     }
 
-    async open() {
+    async openDirect() {
         await this.page.goto('/advertisements/create');
+    }
+
+    async open() {
+        await this.openDirect();
         await this.form.waitFor();
     }
 
